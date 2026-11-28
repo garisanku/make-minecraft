@@ -3,7 +3,7 @@
 // wide shots use a cinematic camera rather than the player's own). Nothing here advances time, so a
 // scene paints exactly the same frame every run.
 import {
-  COBBLE, GOLD, LANTERN, PLANKS, PLAYER, SKY_BASE, SKYMOSS, SKYROCK,
+  AIR, COBBLE, GOLD, LANTERN, LEAVES, PLANKS, SKY_BASE, SKYMOSS, SKYROCK, TUFT,
 } from './config.js';
 
 function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
@@ -199,67 +199,111 @@ function buildScene(game) {
   const { world, weather, player, particles, hud } = game;
   const cx = world.skyCenterX;
   const cz = world.skyCenterZ;
-  // Stand near the rim, with the new deck running out over the void.
-  const spot = underside(world, cx, cz, 16, 0.75);
-  const ceiling = spot.ceiling;
-  const floor = ceiling - PLAYER.height - 0.06;
+  // A clear stretch of rim to build the jetty from.
+  const spot = underside(world, cx, cz, 22, 0.62);
   const dx = spot.x - cx;
   const dz = spot.z - cz;
   const len = Math.hypot(dx, dz) || 1;
   const ox = dx / len;
   const oz = dz / len;
+  const tx = -oz;
+  const tz = ox;
+  // Planks sit in the lowest course of the rim, so their top face is flush with the isle's underside.
+  const deckY = spot.ceiling - 1;
+  const top = deckY + 1;
+  const cellAt = (r, s) => ({
+    x: Math.round(spot.x + ox * r + tx * s),
+    z: Math.round(spot.z + oz * r + tz * s),
+  });
 
-  // A short plank deck runs outward from the rim, with a lantern at its end.
-  let target = null;
-  for (let i = 1; i <= 5; i += 1) {
-    const x = Math.round(spot.x + ox * i);
-    const z = Math.round(spot.z + oz * i);
-    world.set(x, ceiling - 1, z, PLANKS);
-    if (i === 2) target = { x, y: ceiling - 1, z, id: PLANKS, nx: 0, ny: 1, nz: 0 };
+  // Remove the hanging leaves and grass that would hang between the camera and the deck.
+  for (let r = -3; r <= 11; r += 1) {
+    for (let s = -5; s <= 5; s += 1) {
+      const { x, z } = cellAt(r, s);
+      for (let y = top - 8; y <= top + 2; y += 1) {
+        const id = world.get(x, y, z);
+        if (id === LEAVES || id === TUFT) world.set(x, y, z, AIR);
+      }
+    }
   }
-  world.set(Math.round(spot.x + ox * 6), ceiling - 1, Math.round(spot.z + oz * 6), LANTERN);
+
+  // A plank deck five wide and eight long, running from the rim out over the void.
+  for (let r = -1; r <= 6; r += 1) {
+    for (let s = -2; s <= 2; s += 1) {
+      const { x, z } = cellAt(r, s);
+      world.set(x, deckY, z, PLANKS);
+    }
+  }
+
+  // The player stands on the outer half of the deck; one lit hearth lantern sits beside him.
+  const stand = cellAt(4, 0);
+  const lamp = cellAt(4, 2);
+  world.set(lamp.x, top, lamp.z, LANTERN);
 
   setWeather(weather, game, {
-    phase: 'storm', phaseTime: 6, stormIn: 180, rainLevel: 1, hour: 0.5, flash: 0.12,
+    phase: 'storm', phaseTime: 6, stormIn: 180, rainLevel: 1, hour: 0.5, flash: 0.1,
   });
   game.time = 13.7;
   player.reset();
-  player.pos = { x: spot.x + 0.5, y: floor, z: spot.z + 0.5 };
+  player.gravity = 1;
+  player.roll = 0;
+  player.pos = { x: stand.x + 0.5, y: top, z: stand.z + 0.5 };
   player.vel = { x: 0, y: 0, z: 0 };
-  player.gravity = -1;
-  player.roll = Math.PI;
   player.onGround = true;
-  player.yaw = face(spot.x, spot.z, spot.x + ox * 4, spot.z + oz * 4);
-  player.pitch = -0.1;
+  player.pitch = 0;
   player.zoom = 7;
   player.crystals = 9;
   player.score = 3180;
   player.mined = 31;
   player.placed = 18;
   hud.select(PLANKS);
-  player.target = target;
-  player.progress = 0.001;
+  player.progress = 0;
+  player.swing = 0.6;
 
-  // Stand under the isle looking out at the rim: the deck, the lantern and the storm beyond it.
+  // Look along the deck from out in the void: planks underfoot, the lantern, and the stormy rim behind.
   const camera = {
-    eye: [spot.x - ox * 6.5, ceiling - 7.2, spot.z - oz * 6.5],
-    look: [spot.x + ox * 3.4, ceiling - 2.2, spot.z + oz * 3.4],
+    eye: [
+      spot.x + ox * 9.2 + tx * -4.2,
+      top + 3.0,
+      spot.z + oz * 9.2 + tz * -4.2,
+    ],
+    look: [player.pos.x + tx * 0.5, top + 1.35, player.pos.z + tz * 0.5],
     up: [0, 1, 0],
-    fov: 66,
+    fov: 61,
   };
+  // The avatar faces local +z; turn that toward the camera so the shot shows the builder, not his back.
+  player.yaw = face(player.pos.x, player.pos.z, camera.eye[0], camera.eye[2]) - Math.PI / 2;
+  player.target = { x: lamp.x, y: top, z: lamp.z, id: LANTERN, nx: 0, ny: -1, nz: 0 };
 
-  // Rain around the camera, plus one meteor cutting through the dark and the chips of a fresh plank.
+  // Rain all around the shot, one meteor cutting across the open sky, and sparks off the new lantern.
   const eye = camera.eye;
-  for (let i = 0; i < 240; i += 1) {
+  const look = camera.look;
+  for (let i = 0; i < 340; i += 1) {
     particles.rainDrop(
-      eye[0] + (Math.random() - 0.5) * 40,
-      eye[1] + 2 + Math.random() * 26,
-      eye[2] + (Math.random() - 0.5) * 40,
+      eye[0] + (Math.random() - 0.5) * 34,
+      eye[1] - 2 + Math.random() * 24,
+      eye[2] + (Math.random() - 0.5) * 34,
     );
   }
-  particles.meteor(spot.x + ox * 10 + 8, ceiling + 12, spot.z + oz * 10 + 8);
-  particles.sparkle(spot.x + ox * 5.5, ceiling - 1.5, spot.z + oz * 5.5, 'beacon');
-  particles.blockBit(spot.x + ox * 1.5 + 0.5, ceiling - 1.6, spot.z + oz * 1.5 + 0.5, PLANKS, null, 0.6);
+  const fw = norm(sub(look, eye));
+  const right = norm([
+    fw[1] * 0 - fw[2] * 1,
+    fw[2] * 0 - fw[0] * 0,
+    fw[0] * 1 - fw[1] * 0,
+  ]);
+  const camUp = [
+    right[1] * fw[2] - right[2] * fw[1],
+    right[2] * fw[0] - right[0] * fw[2],
+    right[0] * fw[1] - right[1] * fw[0],
+  ];
+  particles.meteor(
+    look[0] + right[0] * -7 + camUp[0] * 5.6 + fw[0] * 9,
+    look[1] + right[1] * -7 + camUp[1] * 5.6 + fw[1] * 9,
+    look[2] + right[2] * -7 + camUp[2] * 5.6 + fw[2] * 9,
+  );
+  particles.sparkle(lamp.x + 0.5, top + 0.7, lamp.z + 0.5, 'beacon');
+  particles.sparkle(lamp.x + 0.5, top + 0.4, lamp.z + 0.5, 'beacon');
+  particles.blockBit(stand.x + 0.5, top + 0.2, stand.z - 0.6, PLANKS, null, 0.5);
 
   return { camera, mode: 'play', hud: true, overlay: null };
 }
