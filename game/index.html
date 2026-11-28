@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skyfall Isles: mine, build and fall upward</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="Skyfall Isles: a voxel world of floating isles. Mine blocks, build, and flip gravity at the shrine to fall up onto the upside-down sky isle."></canvas>
+
+  <div id="hud" class="hidden" aria-live="polite">
+    <div class="hud-top">
+      <div class="brand-block">
+        <div class="brand">SKYFALL ISLES</div>
+        <div id="objective" class="objective">Mine 10 sky crystals from the inverted isle</div>
+      </div>
+      <div class="stats">
+        <div class="stat crystals">
+          <span class="stat-label">SKY CRYSTALS</span>
+          <span id="crystal-count" class="stat-value">0<span class="dim">/10</span></span>
+          <span id="crystal-pips" class="pips"></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">SCORE</span>
+          <span id="score" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">LIVES</span>
+          <span id="lives" class="stat-value hearts"></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="banner" class="banner"></div>
+    <div id="flash" class="flash"></div>
+    <div id="crosshair" class="crosshair"><span></span></div>
+    <div id="prompt" class="prompt"></div>
+    <div id="mine-meter" class="mine-meter"><div id="mine-fill"></div></div>
+
+    <div class="hud-bottom">
+      <div class="hint">
+        <div><b>WASD</b> walk &nbsp;<b>Space</b> jump &nbsp;<b>Shift</b> sprint</div>
+        <div><b>Left click</b> mine &nbsp;<b>Right click</b> build &nbsp;<b>1-6</b> blocks</div>
+        <div><b>E</b> shrine / beacon &nbsp;<b>Wheel</b> zoom &nbsp;<b>M</b> mute &nbsp;<b>Esc</b> pause</div>
+      </div>
+      <div id="hotbar" class="hotbar"></div>
+      <div class="weather-panel">
+        <div id="clock" class="clock">08:00</div>
+        <div id="forecast" class="forecast">SKY STORM IN 3:00</div>
+        <div id="height" class="height">ALT 24</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="title" class="overlay title">
+    <div class="title-inner">
+      <div class="kicker">A VOXEL TALE OF TWO ISLES</div>
+      <h1>SKYFALL<br><span>ISLES</span></h1>
+      <p class="tagline">Mine the meadow. Build the village. Then step into the shrine and <em>fall upward</em> to the inverted isle above, where the rock itself is crumbling away.</p>
+      <button id="start" class="start">BEGIN THE FALL</button>
+      <div class="title-foot">
+        <div><b>Goal</b> bring home <b>10 sky crystals</b> and light the village beacon.</div>
+        <div><b>Twist</b> gravity flips at the shrine. Falling into the void costs a life.</div>
+        <div class="keys">WASD walk &middot; Space jump &middot; Left click mine &middot; Right click build &middot; E shrines &middot; 1-6 blocks</div>
+      </div>
+      <div id="best" class="best"></div>
+    </div>
+  </div>
+
+  <div id="lost" class="overlay end hidden">
+    <div class="end-inner">
+      <h2>THE VOID KEPT YOU</h2>
+      <p id="lost-line">The isles drift on without their miner.</p>
+      <div id="lost-stats" class="end-stats"></div>
+      <button id="retry" class="start">TRY AGAIN</button>
+      <div class="keys">Press R to restart</div>
+    </div>
+  </div>
+
+  <div id="won" class="overlay end hidden">
+    <div class="end-inner win">
+      <h2>THE BEACON BURNS</h2>
+      <p id="won-line">Ten sky crystals, one impossible climb, and a village full of light.</p>
+      <div id="won-stats" class="end-stats"></div>
+      <button id="again" class="start">FALL AGAIN</button>
+      <div class="keys">Press R to restart</div>
+    </div>
+  </div>
+
+  <div id="pause" class="overlay end hidden">
+    <div class="end-inner">
+      <h2>PAUSED</h2>
+      <p>The isles wait for you.</p>
+      <button id="resume" class="start">RESUME</button>
+      <div class="keys">Esc to resume &middot; M to mute</div>
+    </div>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
