@@ -50,6 +50,7 @@ export class Player {
     this.onGround = false;
     this.target = null;
     this.progress = 0;
+    this.sinceFlip = 0;
     this.finished = false;
   }
 
@@ -159,12 +160,12 @@ export class Player {
   /** Flip gravity at whichever shrine is within reach. Returns false when there is none. */
   tryFlip() {
     const { world, audio } = this.game;
-    if (this.sinceFlip > 0.8 && this.near(world.shrine, 4)) {
+    if (this.sinceFlip <= 0 && this.near(world.shrine, 4)) {
       this.doFlip(1);
       audio.play('flip');
       return true;
     }
-    if (this.sinceFlip > 0.8 && this.near(world.skyShrine, 4)) {
+    if (this.sinceFlip <= 0 && this.near(world.skyShrine, 4)) {
       this.doFlip(-1);
       audio.play('flip');
       return true;
@@ -174,7 +175,8 @@ export class Player {
 
   doFlip(sign) {
     this.gravity = sign === 1 ? -1 : 1;
-    this.sinceFlip = 0;
+    // A short cooldown keeps one press from flipping straight back on the next frame.
+    this.sinceFlip = 0.8;
     this.flipAnim = 1;
     this.vel.y = -this.gravity * 2.5;
     this.onGround = false;
@@ -216,14 +218,19 @@ export class Player {
     this.vel.x += (desiredX - this.vel.x) * k;
     this.vel.z += (desiredZ - this.vel.z) * k;
 
+    // The sky isle floats in thin, low-gravity air: jumps carry higher and falls drift slower there.
+    const buoyant = this.gravity < 0;
+    const jumpPower = buoyant ? PLAYER.jump * 1.35 : PLAYER.jump;
+    const gravityPull = buoyant ? PLAYER.gravity * 0.55 : PLAYER.gravity;
     if (input.jump && this.onGround) {
       // A jump pushes against gravity: up (+y) when gravity pulls down, down (-y) at the sky shrine.
-      this.vel.y = this.gravity * PLAYER.jump;
+      this.vel.y = this.gravity * jumpPower;
       this.onGround = false;
       audio.play('jump');
     }
-    this.vel.y -= this.gravity * PLAYER.gravity * dt;
-    this.vel.y = Math.max(-PLAYER.terminal, Math.min(PLAYER.terminal, this.vel.y));
+    this.vel.y -= this.gravity * gravityPull * dt;
+    const terminal = buoyant ? PLAYER.terminal * 0.7 : PLAYER.terminal;
+    this.vel.y = Math.max(-terminal, Math.min(terminal, this.vel.y));
 
     this.onGround = false;
     this.moveAxis('x', this.vel.x * dt);

@@ -383,19 +383,19 @@ canvas#game {
 
 .overlay.title {
   background:
-    radial-gradient(ellipse at 50% 38%, rgba(10, 18, 34, 0.12), rgba(4, 8, 18, 0.78) 72%),
-    linear-gradient(180deg, rgba(4, 8, 18, 0.45), rgba(4, 8, 18, 0.55));
+    radial-gradient(ellipse at 50% 38%, rgba(10, 18, 34, 0.04), rgba(4, 8, 18, 0.42) 76%),
+    linear-gradient(180deg, rgba(4, 8, 18, 0.14), rgba(4, 8, 18, 0.3));
 }
 
 .title-inner {
-  width: min(760px, 92vw);
-  padding: 46px 54px 38px;
+  width: min(620px, 92vw);
+  padding: 30px 38px 26px;
   border: 1px solid rgba(255, 236, 196, 0.2);
   border-radius: 18px;
-  background: linear-gradient(180deg, rgba(10, 18, 34, 0.66), rgba(6, 11, 22, 0.82));
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  background: linear-gradient(180deg, rgba(10, 18, 34, 0.45), rgba(6, 11, 22, 0.62));
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   text-align: center;
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(3px);
 }
 
 .kicker {
@@ -405,10 +405,10 @@ canvas#game {
 }
 
 .title h1 {
-  margin: 16px 0 10px;
+  margin: 12px 0 8px;
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(52px, 8vw, 92px);
+  font-size: clamp(46px, 6.4vw, 72px);
   line-height: 0.88;
   letter-spacing: 0.04em;
   color: #fff5dc;
@@ -422,9 +422,9 @@ canvas#game {
 }
 
 .tagline {
-  max-width: 580px;
-  margin: 18px auto 6px;
-  font-size: 15px;
+  max-width: 540px;
+  margin: 14px auto 4px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--ink-soft);
 }
@@ -432,8 +432,8 @@ canvas#game {
 .tagline em { color: var(--gold); font-style: italic; }
 
 .start {
-  margin-top: 26px;
-  padding: 15px 42px;
+  margin-top: 20px;
+  padding: 13px 38px;
   border: 1px solid rgba(255, 210, 122, 0.65);
   border-radius: 999px;
   background: linear-gradient(180deg, #ffd98d, #e0a346);
@@ -455,9 +455,9 @@ canvas#game {
 .start:active { transform: translateY(0); }
 
 .title-foot {
-  margin-top: 28px;
+  margin-top: 20px;
   display: grid;
-  gap: 6px;
+  gap: 5px;
   font-size: 12px;
   line-height: 1.6;
   color: var(--ink-soft);
