@@ -236,15 +236,17 @@ function miningScene(game) {
   player.crystals = 4;
   player.score = 1820;
 
-  // The whole village turns out: waving keepers around the ore and along the lane behind.
+  // The whole village turns out: keepers on the lane either side of the ore and along the ring.
+  // The purple-robed keeper is back on the right-hand lane, turned to wave at the lens.
+  const camEye = [px - 1.5, ground + 4.2, pz - 5.1];
   const spots = [
-    [px + 2.6, pz - 0.4, 1],
-    [px - 2.8, pz + 1.2, 0.8],
-    [px + 3.6, pz + 2.8, 1],
-    [px - 3.4, pz - 2.4, 0.9],
-    [px + 1.4, pz + 4.4, 1],
-    [px - 1.6, pz - 4.2, 0.7],
-    [px + 5.2, pz - 1.4, 1],
+    [vx + 5.8, vz + 6.1, 1],
+    [vx + 1.6, vz + 10.0, 0.8],
+    [vx + 1.4, vz + 5.6, 1],
+    [vx - 1.2, vz + 5.9, 0.9],
+    [vx + 4.2, vz + 6.8, 0.7],
+    [vx - 0.4, vz - 3.0, 0.7],
+    [vx + 8.4, vz + 5.1, 0.9],
   ];
   spots.forEach(([x, z, wave], i) => {
     const v = entities.villagers[i];
@@ -255,13 +257,14 @@ function miningScene(game) {
     v.wave = wave;
     v.wait = 1;
     v.legPhase = i * 1.7;
-    v.yaw = face(x, z, px, pz);
+    // The purple keeper (index 2) turns toward the camera; the rest greet the miner.
+    v.yaw = i === 2 ? face(x, z, camEye[0], camEye[2]) - Math.PI / 2 : face(x, z, px, pz);
   });
 
   const animals = entities.animals;
   const herd = [
     [px + 2.1, pz - 1.8, 0],
-    [px - 3.0, pz - 0.8, 2],
+    [px - 4.3, pz + 0.7, 2],
     [px - 1.2, pz + 2.6, 1],
     [px + 0.4, pz - 2.6, 4],
     [px + 3.8, pz + 0.8, 3],
@@ -280,23 +283,24 @@ function miningScene(game) {
     a.graze = 1.2 + index;
   });
 
-  // Glowstone and a lantern dress the near edge of the lane, warm against the stone.
-  const edgeX = bx + 2;
-  const edgeZ = bz + 1;
+  // Glowstone and a lantern dress the right-hand lane, warm against the cottage planks.
+  const edgeX = vx - 1;
+  const edgeZ = vz + 5;
   world.set(edgeX, ground, edgeZ, GLOWROCK);
-  world.set(edgeX, ground + 1, edgeZ, GLOWROCK);
   world.set(edgeX + 1, ground, edgeZ, GLOWROCK);
-  world.set(bx - 2, ground, bz + 1, LANTERN);
+  world.set(edgeX, ground, edgeZ + 1, GLOWROCK);
+  world.set(edgeX + 1, ground, edgeZ + 1, LANTERN);
 
   particles.blockBit(bx + 0.5, ground + 1.5, bz + 0.5, GOLD, [1, 0.82, 0.32]);
   particles.burst(bx + 0.5, ground + 1.9, bz + 0.5, 9, [1, 0.86, 0.42], 2.3, 'spark');
-  for (let i = 0; i < 14; i += 1) particles.sparkle(edgeX + 0.5, ground + 1.2, edgeZ + 0.5, 'beacon');
-  for (let i = 0; i < 10; i += 1) particles.sparkle(bx - 1.5, ground + 1.6, bz + 1.5, 'beacon');
+  for (let i = 0; i < 16; i += 1) particles.sparkle(edgeX + 0.5, ground + 1.4, edgeZ + 0.5, 'beacon');
+  for (let i = 0; i < 12; i += 1) particles.sparkle(edgeX + 1.5, ground + 0.7, edgeZ + 0.5, 'beacon');
 
-  // Over the miner's shoulder from the village side: the ore face, the herd and the meadow beyond.
+  // Over the miner's shoulder, past the shrine to the far side of the lane: the ore face, the herd,
+  // the waving keeper and the village path, with the stone arch left behind the lens.
   const camera = {
-    eye: [px - 1.5, ground + 4.4, pz - 6.4],
-    look: [px + 0.4, ground + 1.0, pz + 2.2],
+    eye: camEye,
+    look: [px + 0.2, ground + 1.0, pz + 2.7],
     up: [0, 1, 0],
     fov: 62,
   };
